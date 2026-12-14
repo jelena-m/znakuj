@@ -43,6 +43,7 @@
   .gc-head { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
   .gc-sub { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chipgroup { flex: 0 0 100%; margin-top: 10px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
   .chip .n { color: var(--muted); font-weight: 500; font-size: 0.78rem; margin-left: 5px; }
   .chip.active { background: var(--accent-soft); color: var(--accentd); border-color: rgba(0,179,215,0.45); }
@@ -316,8 +317,15 @@ const overrides = {
   "NJIH-2":"oni","NJIH-3":"oni","NJIH-4":"oni","NJIH-5":"oni","VAS-2":"vi"
 };
 
-function tag(t){ return (typeof t === "number") ? 'T<span class="tgn">'+t+'</span>' : t; }
-function eyebrowText(t){ return (typeof t === "number") ? "Tema "+t : t; }
+function tag(t){ return (typeof t === "number") ? '1. godina T<span class="tgn">'+t+'</span>' : t; }
+function eyebrowText(t){ return (typeof t === "number") ? "1. godina · Tema "+t : t; }
+const Y2_EXTRA = ["Države","Putovanje","Hotel","Jela i posuđe","Razno"];
+function groupOf(n){ return typeof n === "number" ? "1. godina" : (/^2\. godina /.test(n) || Y2_EXTRA.includes(n)) ? "2. godina" : "Ostalo"; }
+function chipLabel(n){
+  if (typeof n === "number") return 'T<span class="tgn">'+n+'</span>';
+  const m = /^2\. godina T(\d+)$/.exec(n);
+  return m ? 'T<span class="tgn">'+m[1]+'</span>' : n;
+}
 function queryFor(w){
   if (overrides[w]) return overrides[w];
   let q = w.replace(/,\s*[ab]\.?$/i,"").replace(/\([^)]*\)/g,"").replace(/[!?.]+$/g,"").trim();
@@ -465,12 +473,21 @@ function buildChips(){
   all.innerHTML = `Sve teme <span class="n">${cards.length}</span>`;
   all.onclick = () => { selected.clear(); hardOnly = false; buildChips(); updateStartStat(); renderList(); saveSession("start"); };
   scopeChips.appendChild(all);
+  let lastGroup = null;
   themes.forEach(t => {
+    const g = groupOf(t.n);
+    if (g !== lastGroup){
+      lastGroup = g;
+      const gl = document.createElement("div");
+      gl.className = "chipgroup";
+      gl.textContent = g;
+      scopeChips.appendChild(gl);
+    }
     const c = document.createElement("div");
     c.className = "chip" + (!hardOnly && selected.has(t.n) ? " active":"");
     const themeCards = cards.filter(x=>x.theme===t.n);
     const complete = themeCards.length>0 && themeCards.every(x=>mastered.has(x.key));
-    c.innerHTML = `${tag(t.n)} <span class="n">${themeCards.length}</span>${complete ? ' <span class="done-badge">✓</span>' : ''}`;
+    c.innerHTML = `${chipLabel(t.n)} <span class="n">${themeCards.length}</span>${complete ? ' <span class="done-badge">✓</span>' : ''}`;
     c.onclick = () => {
       hardOnly = false;
       if (selected.has(t.n)) selected.delete(t.n); else selected.add(t.n);
