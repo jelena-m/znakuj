@@ -319,7 +319,7 @@ const overrides = {
 
 function tag(t){ return (typeof t === "number") ? '1. godina T<span class="tgn">'+t+'</span>' : t; }
 function eyebrowText(t){ return (typeof t === "number") ? "1. godina · Tema "+t : t; }
-const Y1_EXTRA = ["Brojevi","Dvoručna"];
+const Y1_EXTRA = ["Brojevi","Dvoručna","Dodatno"];
 const Y2_EXTRA = ["Putovanje", "Hotel i odmor", "Države", "Hrana i kuhanje", "Zdravlje i tijelo", "Jezik i učenje", "Osobine i osjećaji", "Izrazi i fraze", "Razno", "Gramatika", "Jednoručna"];
 const GORDER = ["1. godina","2. godina","Ostalo"];
 function groupOf(n){ return (typeof n === "number" || Y1_EXTRA.includes(n)) ? "1. godina" : (/^2\. godina /.test(n) || Y2_EXTRA.includes(n)) ? "2. godina" : "Ostalo"; }
@@ -515,7 +515,7 @@ function buildChips(){
       if (hardOnly) selected.clear();
       buildChips(); updateStartStat(); renderList(); saveSession("start");
     };
-    scopeChips.appendChild(h);
+    all.after(h);
   } else { hardOnly = false; }
 }
 function updateStartStat(){
